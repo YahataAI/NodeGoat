@@ -67,9 +67,16 @@ const index = (app, db) => {
     app.post("/memos", isLoggedIn, memosHandler.addMemos);
 
     // Handle redirect for learning resources link
+    const learningResourceUrl = "https://www.khanacademy.org/economics-finance-domain/core-finance/investment-vehicles-tutorial/ira-401ks/v/traditional-iras";
     app.get("/learn", isLoggedIn, (req, res) => {
-        // Insecure way to handle redirects by taking redirect url from query string
-        return res.redirect(req.query.url);
+        const url = req.query.url;
+        const isLocalPath = typeof url === "string" &&
+            url.startsWith("/") && !url.startsWith("//") &&
+            !/[\\\u0000-\u001f\u007f]/.test(url);
+        if (!isLocalPath && url !== learningResourceUrl) {
+            return res.status(400).send("Invalid redirect URL");
+        }
+        return res.redirect(url);
     });
 
     // Research Page
