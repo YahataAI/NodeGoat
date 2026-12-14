@@ -236,10 +236,7 @@ function SessionHandler(db) {
                         // Set userId property. Required for left nav menu links
                         user.userId = user._id;
 
-                        return res.render("dashboard", {
-                            ...user,
-                            environmentalScripts
-                        });
+                        return res.redirect("/dashboard");
                     });
 
                 });
