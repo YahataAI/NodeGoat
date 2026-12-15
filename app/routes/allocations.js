@@ -20,7 +20,17 @@ function AllocationsHandler(db) {
             threshold
         } = req.query;
 
-        allocationsDAO.getByUserIdAndThreshold(userId, threshold, (err, allocations) => {
+        let parsedThreshold;
+        if (threshold !== undefined && threshold !== "") {
+            if (typeof threshold !== "string" ||
+                !/^\d+(?:\.\d+)?$/.test(threshold) ||
+                !Number.isFinite(Number(threshold)) || Number(threshold) > 99) {
+                return res.status(400).send("Invalid stocks threshold");
+            }
+            parsedThreshold = Number(threshold);
+        }
+
+        allocationsDAO.getByUserIdAndThreshold(userId, parsedThreshold, (err, allocations) => {
             if (err) return next(err);
             return res.render("allocations", {
                 userId,
